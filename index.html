@@ -1,0 +1,5297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Skyrope Plus</title>
+
+<!-- PDF.JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<!-- MARKDOWN RENDERING -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+  --bg:#070910;
+  --panel:#111624;
+  --panel2:#181e2d;
+  --border:#2b3348;
+  --text:#f7f8ff;
+  --muted:#8992a8;
+  --accent:#8068ff;
+  --accent2:#4ea1ff;
+}
+
+body{
+  margin:0;
+  height:100vh;
+  overflow:hidden;
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+
+#connectionScreen{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:
+    radial-gradient(circle at 50% 0%,rgba(128,104,255,.35),transparent 45%),
+    #070910;
+}
+
+.connectionCard{
+  width:min(450px,100%);
+  padding:30px;
+  border:1px solid var(--border);
+  border-radius:28px;
+  background:#111624;
+  box-shadow:0 30px 100px rgba(0,0,0,.6);
+  text-align:center;
+}
+
+.connectionLogo,
+.bigLogo,
+.logo{
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+}
+
+.connectionLogo{
+  width:82px;
+  height:82px;
+  margin:auto;
+  border-radius:26px;
+  font-size:40px;
+}
+
+.connectionCard h1{margin-bottom:7px}
+.connectionCard p{color:var(--muted)}
+
+.keyBox{
+  display:flex;
+  gap:7px;
+  margin-top:15px;
+}
+
+.keyBox input{
+  flex:1;
+  min-width:0;
+  padding:14px;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:#080b12;
+  color:white;
+  outline:none;
+}
+
+#connectButton{
+  padding:14px 16px;
+  border:0;
+  border-radius:13px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:white;
+  font-weight:800;
+}
+
+#connectionStatus{
+  min-height:35px;
+  margin-top:13px;
+  font-size:12px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.securityNote{
+  margin-top:12px;
+  color:#5f687d;
+  font-size:10px;
+}
+
+#app{
+  display:none;
+  height:100vh;
+  flex-direction:column;
+}
+
+header{
+  height:66px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:8px 13px;
+  border-bottom:1px solid var(--border);
+  background:rgba(7,9,16,.9);
+  backdrop-filter:blur(18px);
+}
+
+.headerLeft{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  flex-shrink:0;
+  min-width:0;
+}
+
+.menuButton,
+.closeButton{
+  width:42px;
+  height:42px;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:var(--panel);
+  color:white;
+  flex-shrink:0;
+  transition:background .15s ease,border-color .15s ease,
+    transform .1s ease;
+}
+
+.menuButton:hover,
+.closeButton:hover{
+  background:var(--panel2);
+  border-color:#3a4362;
+}
+
+.menuButton:active,
+.closeButton:active{
+  transform:scale(.92);
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+
+.logo{
+  width:42px;
+  height:42px;
+  border-radius:14px;
+  font-size:21px;
+}
+
+.brandTitle{
+  font-weight:900;
+}
+
+.status{
+  color:#61e89d;
+  font-size:9px;
+}
+
+.headerActions{
+  display:flex;
+  align-items:center;
+  gap:3px;
+  flex-shrink:1;
+  min-width:0;
+  padding:4px;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:var(--panel);
+  overflow-x:auto;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  mask-image:linear-gradient(
+    to right,
+    transparent,black 10px,
+    black calc(100% - 10px),transparent
+  );
+}
+
+.headerActions::-webkit-scrollbar{
+  display:none;
+}
+
+.headerButton{
+  flex-shrink:0;
+  padding:8px 12px;
+  border:1px solid transparent;
+  border-radius:12px;
+  background:transparent;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+  transition:background .15s ease,color .15s ease,
+    border-color .15s ease,transform .1s ease;
+}
+
+.headerButton:hover{
+  background:var(--panel2);
+  color:var(--text);
+}
+
+.headerButton:active{
+  transform:scale(.93);
+}
+
+.headerButton.active{
+  border-color:#ff4d70;
+  background:#391827;
+  color:#ff9db3;
+}
+
+#messages{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding:18px 13px 125px;
+}
+
+.welcome{
+  max-width:750px;
+  margin:7vh auto;
+  text-align:center;
+}
+
+.bigLogo{
+  width:88px;
+  height:88px;
+  margin:auto;
+  border-radius:29px;
+  font-size:42px;
+}
+
+.welcome h2{
+  font-size:30px;
+}
+
+.welcome p{
+  color:var(--muted);
+}
+
+.suggestions{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.suggestion{
+  padding:10px 14px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background:var(--panel2);
+  color:white;
+  transition:background .15s ease,border-color .15s ease,
+    transform .1s ease;
+}
+
+.suggestion:hover{
+  background:#212a42;
+  border-color:var(--accent);
+}
+
+.suggestion:active{
+  transform:scale(.96);
+}
+
+.message{
+  display:flex;
+  max-width:900px;
+  margin:10px auto;
+}
+
+.message.user{
+  justify-content:flex-end;
+}
+
+.bubble{
+  max-width:88%;
+  padding:12px 15px;
+  border-radius:18px;
+  line-height:1.5;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.message.assistant .bubble{
+  border:1px solid var(--border);
+  background:var(--panel2);
+  border-bottom-left-radius:5px;
+}
+
+.message.user .bubble{
+  background:#29334e;
+  border-bottom-right-radius:5px;
+}
+
+.bubble p{margin:0 0 10px}
+.bubble p:last-child{margin-bottom:0}
+.bubble pre{
+  overflow-x:auto;
+  padding:10px;
+  border-radius:10px;
+  background:#080b12;
+  border:1px solid var(--border);
+}
+.bubble code{
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:.9em;
+}
+.bubble :not(pre)>code{
+  padding:1px 5px;
+  border-radius:5px;
+  background:#080b12;
+}
+.bubble ul,.bubble ol{margin:0 0 10px;padding-left:22px}
+.bubble a{color:var(--accent2)}
+.bubble blockquote{
+  margin:0 0 10px;
+  padding-left:10px;
+  border-left:3px solid var(--border);
+  color:var(--muted);
+}
+
+.messageActions{
+  display:flex;
+  gap:5px;
+  margin-top:4px;
+}
+.message.user .messageActions{justify-content:flex-end}
+.msgActionButton{
+  padding:4px 9px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:var(--panel2);
+  color:var(--muted);
+  font-size:11px;
+  transition:background .15s ease,color .15s ease,
+    border-color .15s ease,transform .1s ease;
+}
+.msgActionButton:hover{color:white;border-color:var(--accent);background:#1c2336}
+.msgActionButton:active{transform:scale(.94)}
+
+.cursor{
+  display:inline-block;
+  width:7px;
+  height:14px;
+  margin-left:2px;
+  background:var(--accent2);
+  animation:blink 1s step-start infinite;
+  vertical-align:text-bottom;
+}
+@keyframes blink{50%{opacity:0}}
+
+.stopButton{
+  display:none;
+  margin:0 auto 8px;
+  padding:8px 16px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background:var(--panel2);
+  color:white;
+  font-size:12px;
+}
+.stopButton.show{display:block}
+
+.historySearch{
+  width:100%;
+  margin-bottom:8px;
+  padding:11px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:#080b12;
+  color:white;
+  outline:none;
+}
+
+.historyRename{
+  width:38px;
+  height:38px;
+  border:1px solid var(--border);
+  border-radius:11px;
+  background:var(--panel2);
+  color:white;
+}
+
+.drawerRow{display:flex;gap:8px;margin-bottom:8px}
+.drawerRow button{
+  flex:1;
+  padding:10px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--panel2);
+  color:white;
+  font-size:12px;
+  transition:background .15s ease,border-color .15s ease,
+    transform .1s ease;
+}
+.drawerRow button:hover{background:#212a42;border-color:#3a4362}
+.drawerRow button:active{transform:scale(.96)}
+
+.settingsGroup{
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:var(--panel2);
+  margin-bottom:10px;
+}
+.settingsLabel{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:6px;
+  font-size:12px;
+  color:var(--muted);
+}
+.settingsGroup select,
+.settingsGroup input[type="range"]{
+  width:100%;
+}
+.settingsGroup select{
+  padding:9px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:#080b12;
+  color:white;
+}
+
+#importChats{display:none}
+
+.mediaMessage{
+  max-width:900px;
+  margin:12px auto;
+}
+
+.generatedImage{
+  display:block;
+  width:100%;
+  max-width:900px;
+  height:auto;
+  border-radius:17px;
+  border:1px solid var(--border);
+}
+
+.generatedVideo{
+  max-width:100%;
+  border-radius:17px;
+  border:1px solid var(--border);
+}
+
+.imageGenerationCard{
+  max-width:900px;
+  margin:12px auto;
+  padding:10px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  background:#0d1220;
+}
+
+.imageGenerationStatus{
+  padding:4px 5px 9px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.pdfCard{
+  max-width:900px;
+  margin:12px auto;
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  background:#0d1220;
+}
+
+.pdfHeader{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.pdfIcon{
+  width:48px;
+  height:48px;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  background:#241a2b;
+  font-size:24px;
+}
+
+.pdfTitle{
+  font-weight:900;
+  overflow-wrap:anywhere;
+}
+
+.pdfMeta{
+  margin-top:3px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.pdfStatus{
+  margin-top:12px;
+  color:#aab2c5;
+  font-size:12px;
+  white-space:pre-wrap;
+}
+
+.filePreview{
+  margin-top:12px;
+  max-height:220px;
+  overflow:auto;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:#080b12;
+  color:#aeb7ca;
+  font-size:11px;
+  line-height:1.5;
+  white-space:pre-wrap;
+}
+
+.liveCard{
+  max-width:800px;
+  margin:12px auto;
+  padding:10px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  background:#0d1220;
+}
+
+.liveTop{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:3px 4px 9px;
+}
+
+.liveDot{
+  color:#ff5272;
+  font-size:10px;
+}
+
+#liveVideo{
+  width:100%;
+  max-height:370px;
+  object-fit:cover;
+  display:block;
+  border-radius:15px;
+  background:#000;
+  transform:scaleX(-1);
+}
+
+.liveQuestion{
+  width:100%;
+  margin-top:8px;
+  padding:11px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:#080b12;
+  color:white;
+  outline:none;
+}
+
+.liveControls{
+  display:flex;
+  gap:7px;
+  margin-top:8px;
+}
+
+.smallButton{
+  flex:1;
+  padding:10px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--panel2);
+  color:white;
+  transition:background .15s ease,border-color .15s ease,
+    transform .1s ease,filter .15s ease;
+}
+
+.smallButton:hover{background:#212a42;border-color:#3a4362}
+.smallButton:active{transform:scale(.96)}
+
+.primary{
+  border:0;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+}
+
+.primary:hover{filter:brightness(1.08)}
+
+#composerArea{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:10;
+  padding:8px 12px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,rgba(7,9,16,.98) 28%);
+}
+
+.modeBar{
+  max-width:900px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding-bottom:6px;
+}
+
+.modeBadge{
+  padding:6px 10px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background:var(--panel);
+  font-size:11px;
+  transition:background .15s ease,border-color .15s ease,
+    transform .1s ease;
+}
+
+.modeBadge:hover{background:var(--panel2);border-color:#3a4362}
+.modeBadge:active{transform:scale(.96)}
+
+.cooldown{
+  color:#69738b;
+  font-size:11px;
+}
+
+#composer{
+  max-width:900px;
+  margin:auto;
+  display:flex;
+  align-items:flex-end;
+  gap:7px;
+  padding:8px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  background:rgba(17,22,36,.98);
+}
+
+#messageInput{
+  flex:1;
+  min-height:42px;
+  max-height:140px;
+  resize:none;
+  padding:10px 4px;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:white;
+}
+
+.toolButton,
+.sendButton{
+  width:42px;
+  height:42px;
+  flex-shrink:0;
+  border-radius:13px;
+  transition:background .15s ease,border-color .15s ease,
+    transform .1s ease,filter .15s ease,opacity .15s ease;
+}
+
+.toolButton{
+  border:1px solid var(--border);
+  background:var(--panel2);
+  color:white;
+}
+
+.toolButton:hover{
+  background:#212a42;
+  border-color:#3a4362;
+}
+
+.sendButton{
+  border:0;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:white;
+}
+
+.sendButton:hover:not(:disabled){
+  filter:brightness(1.08);
+}
+
+.toolButton:active:not(:disabled),
+.sendButton:active:not(:disabled){
+  transform:scale(.92);
+}
+
+.sendButton:disabled{
+  opacity:.35;
+}
+
+#fileInput{
+  display:none;
+}
+
+#backdrop{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:none;
+  background:rgba(0,0,0,.68);
+}
+
+#backdrop.show{display:block}
+
+#drawer{
+  position:fixed;
+  left:0;
+  top:0;
+  bottom:0;
+  z-index:21;
+  width:min(410px,92%);
+  padding:18px;
+  overflow-y:auto;
+  border-right:1px solid var(--border);
+  background:#101425;
+  transform:translateX(-105%);
+  transition:.25s ease;
+}
+
+#drawer.show{
+  transform:translateX(0);
+}
+
+.drawerHeader{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.drawerTitle{
+  font-size:21px;
+  font-weight:900;
+}
+
+.sectionTitle{
+  margin:20px 0 8px;
+  color:#8992a8;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+}
+
+.modeGrid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.modeCard{
+  padding:13px;
+  text-align:left;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:var(--panel2);
+  color:white;
+}
+
+.modeCard:hover{
+  border-color:var(--accent);
+}
+
+.modeIcon{
+  font-size:22px;
+}
+
+.modeName{
+  margin-top:5px;
+  font-weight:800;
+}
+
+.modeDescription{
+  margin-top:3px;
+  color:var(--muted);
+  font-size:10px;
+}
+
+.imageSettings{
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:var(--panel2);
+}
+
+.imageSettingsTitle{
+  margin-bottom:8px;
+  font-weight:800;
+}
+
+.imageSettings input[type="password"]{
+  width:100%;
+  padding:11px;
+  border:1px solid var(--border);
+  border-radius:11px;
+  background:#080b12;
+  color:white;
+  outline:none;
+}
+
+.imageRemember{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:9px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.imageGenerateButton{
+  width:100%;
+  margin-top:10px;
+  padding:11px;
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:white;
+  font-weight:800;
+}
+
+.imageHelp{
+  margin-top:8px;
+  color:#69738b;
+  font-size:10px;
+  line-height:1.4;
+}
+
+.historyItem{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-bottom:6px;
+}
+
+.historyOpen{
+  flex:1;
+  padding:11px;
+  text-align:left;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--panel2);
+  color:white;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.historyDelete{
+  width:38px;
+  height:38px;
+  border:1px solid var(--border);
+  border-radius:11px;
+  background:#211522;
+  color:#ff718b;
+}
+
+.historyNew{
+  width:100%;
+  padding:11px;
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:white;
+  font-weight:800;
+}
+
+/* MODE THEMES */
+
+body.theme-mature{--accent:#ff4267;--accent2:#ff7a18}
+body.theme-roasting{--accent:#ff1744;--accent2:#ff8f00}
+body.theme-gaming{--accent:#00e5ff;--accent2:#805cff}
+body.theme-uno{--accent:#ff394c;--accent2:#1a9cff}
+body.theme-dad{--accent:#4caf50;--accent2:#8bc34a}
+body.theme-cooking{--accent:#ff7043;--accent2:#ffc107}
+body.theme-bedtime{--accent:#8b7cff;--accent2:#d37cff}
+body.theme-creator{--accent:#a855f7;--accent2:#ec4899}
+body.theme-horror{--accent:#9b0000;--accent2:#ff3030}
+body.theme-science{--accent:#38bdf8;--accent2:#22d3ee}
+body.theme-preacher{--accent:#d2a74f;--accent2:#f0d18a}
+body.theme-ragebait{--accent:#ff3d00;--accent2:#ffd000}
+body.theme-motivator{--accent:#00c853;--accent2:#00e5ff}
+body.theme-comedy{--accent:#ffcf00;--accent2:#ff4fd8}
+body.theme-storyteller{--accent:#7c5cff;--accent2:#ff5ca8}
+body.theme-superhero{--accent:#287bff;--accent2:#a855f7}
+body.theme-movie{--accent:#ff1744;--accent2:#ffb300}
+body.theme-music{--accent:#ec4899;--accent2:#8b5cf6}
+body.theme-trivia{--accent:#00bcd4;--accent2:#3f51b5}
+body.theme-detective{--accent:#607d8b;--accent2:#90a4ae}
+body.theme-fantasy{--accent:#8e5cff;--accent2:#36e0c4}
+body.theme-gamemaster{--accent:#ff6d00;--accent2:#7c4dff}
+
+@media(max-width:560px){
+  .modeGrid{grid-template-columns:1fr}
+  .bubble{max-width:92%}
+  .headerButton{padding:8px 10px}
+  .liveControls{flex-wrap:wrap}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .headerButton,
+  .menuButton,.closeButton,
+  .suggestion,.msgActionButton,
+  .drawerRow button,.smallButton,
+  .toolButton,.sendButton,.modeBadge{
+    transition:none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="connectionScreen">
+
+  <div class="connectionCard">
+
+    <div class="connectionLogo">🌌</div>
+
+    <h1>Skyrope Plus</h1>
+
+    <p>
+      Connect your own Groq API key.
+    </p>
+
+    <div class="keyBox">
+
+      <input
+        id="apiKey"
+        type="password"
+        autocomplete="off"
+        placeholder="gsk_..."
+      >
+
+      <button id="connectButton">
+        Connect
+      </button>
+
+    </div>
+
+    <div id="connectionStatus"></div>
+
+    <div class="securityNote">
+      Your API key is entered at runtime and is not written
+      into this HTML file.
+    </div>
+
+  </div>
+
+</div>
+
+
+<div id="app">
+
+<header>
+
+  <div class="headerLeft">
+
+    <button class="menuButton" id="menuButton">
+      ☰
+    </button>
+
+    <div class="brand">
+
+      <div class="logo">
+        🌌
+      </div>
+
+      <div>
+        <div class="brandTitle">
+          Skyrope
+        </div>
+
+        <div class="status">
+          ● ONLINE
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="headerActions">
+
+    <button class="headerButton" id="imageButton">
+      🖼️ Image
+    </button>
+
+    <button class="headerButton" id="videoButton">
+      🎬 Video
+    </button>
+
+    <button class="headerButton" id="liveButton">
+      📹 Live
+    </button>
+
+    <button class="headerButton" id="searchButton">
+      🔎 Search OFF
+    </button>
+
+  </div>
+
+</header>
+
+
+<div id="messages">
+
+  <div class="welcome" id="welcome">
+
+    <div class="bigLogo">
+      🌌
+    </div>
+
+    <h2>
+      What's up?
+    </h2>
+
+    <p>
+      I'm Skyrope. Pick a mode or just start talking.
+    </p>
+
+    <div class="suggestions">
+
+      <button
+        class="suggestion"
+        data-message="Give me something ridiculous to do."
+      >
+        🤪 I'm bored
+      </button>
+
+      <button
+        class="suggestion"
+        data-message="Let's play UNO."
+      >
+        🃏 UNO
+      </button>
+
+      <button
+        class="suggestion"
+        data-message="Tell me a bedtime story."
+      >
+        🌙 Story
+      </button>
+
+      <button
+        class="suggestion"
+        data-message="What can I cook tonight?"
+      >
+        🍳 Cooking
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<div id="composerArea">
+
+  <button class="stopButton" id="stopButton">
+    ⏹ Stop generating
+  </button>
+
+  <div class="modeBar">
+
+    <div id="modeBadge" class="modeBadge">
+      🌌 Normal Skyrope
+    </div>
+
+    <div id="cooldown" class="cooldown"></div>
+
+  </div>
+
+  <div id="composer">
+
+    <!-- REAL FILE PICKER -->
+    <label
+      class="toolButton"
+      for="fileInput"
+      title="Attach a PDF, image, or text file"
+      style="display:grid;place-items:center"
+    >
+      📎
+    </label>
+
+    <input
+      id="fileInput"
+      type="file"
+      accept=".pdf,application/pdf,.txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json,image/png,image/jpeg,image/webp,image/gif"
+    >
+
+    <button
+      class="toolButton"
+      id="voiceButton"
+      title="Voice input"
+    >
+      🎤
+    </button>
+
+    <textarea
+      id="messageInput"
+      rows="1"
+      placeholder="Message Skyrope..."
+    ></textarea>
+
+    <button
+      class="sendButton"
+      id="sendButton"
+    >
+      ➤
+    </button>
+
+  </div>
+
+</div>
+
+</div>
+
+
+<div id="backdrop"></div>
+
+<div id="drawer">
+
+  <div class="drawerHeader">
+
+    <div class="drawerTitle">
+      🌌 Skyrope
+    </div>
+
+    <button
+      class="closeButton"
+      id="closeDrawer"
+    >
+      ✕
+    </button>
+
+  </div>
+
+
+  <div class="sectionTitle">
+    Modes
+  </div>
+
+  <div class="modeGrid" id="modeGrid">
+
+    <button class="modeCard" data-mode="Normal" data-theme="">
+      <div class="modeIcon">🌌</div>
+      <div class="modeName">Normal Skyrope</div>
+      <div class="modeDescription">The original personality.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Mature" data-theme="mature">
+      <div class="modeIcon">🔞</div>
+      <div class="modeName">Mature</div>
+      <div class="modeDescription">Blunt, adult, sarcastic and profanity-friendly.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Roasting" data-theme="roasting">
+      <div class="modeIcon">🔥</div>
+      <div class="modeName">Roasting</div>
+      <div class="modeDescription">Harder playful roasts.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Gaming" data-theme="gaming">
+      <div class="modeIcon">🎮</div>
+      <div class="modeName">Gaming</div>
+      <div class="modeDescription">Gaming buddy, missions and strategies.</div>
+    </button>
+
+    <button class="modeCard" data-mode="UNO" data-theme="uno">
+      <div class="modeIcon">🃏</div>
+      <div class="modeName">UNO</div>
+      <div class="modeDescription">Play a real tracked UNO game.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Dad Mode" data-theme="dad">
+      <div class="modeIcon">👨‍👧</div>
+      <div class="modeName">Dad Mode</div>
+      <div class="modeDescription">Dad jokes, advice and dad energy.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Cooking" data-theme="cooking">
+      <div class="modeIcon">🍳</div>
+      <div class="modeName">Cooking</div>
+      <div class="modeDescription">Recipes, ingredients and kitchen help.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Bedtime Stories" data-theme="bedtime">
+      <div class="modeIcon">🌙</div>
+      <div class="modeName">Bedtime Stories</div>
+      <div class="modeDescription">Stories, adventures and sleep-time tales.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Creator" data-theme="creator">
+      <div class="modeIcon">🎨</div>
+      <div class="modeName">Creator</div>
+      <div class="modeDescription">Games, worlds, characters and ideas.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Horror" data-theme="horror">
+      <div class="modeIcon">👻</div>
+      <div class="modeName">Horror</div>
+      <div class="modeDescription">Creepy stories and horror concepts.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Science" data-theme="science">
+      <div class="modeIcon">🧠</div>
+      <div class="modeName">Science</div>
+      <div class="modeDescription">Science explained naturally.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Teacher" data-theme="science">
+      <div class="modeIcon">📚</div>
+      <div class="modeName">Teacher</div>
+      <div class="modeDescription">Homework and learning.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Preacher" data-theme="preacher">
+      <div class="modeIcon">✝️</div>
+      <div class="modeName">Preacher</div>
+      <div class="modeDescription">Faith discussions and stories.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Ragebait" data-theme="ragebait">
+      <div class="modeIcon">🌶️</div>
+      <div class="modeName">Ragebait</div>
+      <div class="modeDescription">Ridiculous arguments and reactions.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Motivator" data-theme="motivator">
+      <div class="modeIcon">💪</div>
+      <div class="modeName">Motivator</div>
+      <div class="modeDescription">Get moving.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Comedy" data-theme="comedy">
+      <div class="modeIcon">😂</div>
+      <div class="modeName">Comedy</div>
+      <div class="modeDescription">Jokes and ridiculous situations.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Storyteller" data-theme="storyteller">
+      <div class="modeIcon">🎭</div>
+      <div class="modeName">Storyteller</div>
+      <div class="modeDescription">Long-form stories and characters.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Superhero" data-theme="superhero">
+      <div class="modeIcon">🦸</div>
+      <div class="modeName">Superhero</div>
+      <div class="modeDescription">Heroes, villains and powers.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Movie Maker" data-theme="movie">
+      <div class="modeIcon">🎬</div>
+      <div class="modeName">Movie Maker</div>
+      <div class="modeDescription">Scripts, scenes and cinematics.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Music" data-theme="music">
+      <div class="modeIcon">🎵</div>
+      <div class="modeName">Music</div>
+      <div class="modeDescription">Songs, concepts and music ideas.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Trivia" data-theme="trivia">
+      <div class="modeIcon">🧩</div>
+      <div class="modeName">Trivia</div>
+      <div class="modeDescription">Questions and quizzes.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Detective" data-theme="detective">
+      <div class="modeIcon">🕵️</div>
+      <div class="modeName">Detective</div>
+      <div class="modeDescription">Mysteries and investigations.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Fantasy" data-theme="fantasy">
+      <div class="modeIcon">🧙</div>
+      <div class="modeName">Fantasy</div>
+      <div class="modeDescription">Magic and imaginary worlds.</div>
+    </button>
+
+    <button class="modeCard" data-mode="Game Master" data-theme="gamemaster">
+      <div class="modeIcon">🎲</div>
+      <div class="modeName">Game Master</div>
+      <div class="modeDescription">Interactive adventures.</div>
+    </button>
+
+  </div>
+
+
+  <div class="sectionTitle">
+    Image Generation
+  </div>
+
+  <div class="imageSettings">
+
+    <div class="imageSettingsTitle">
+      🖼️ Skyrope Image Generator
+    </div>
+
+    <input
+      id="stabilityApiKey"
+      type="password"
+      autocomplete="off"
+      placeholder="Paste your Stability API key"
+    >
+
+    <label class="imageRemember">
+
+      <input
+        type="checkbox"
+        id="rememberImageKey"
+      >
+
+      Remember this device
+
+    </label>
+
+    <button
+      class="imageGenerateButton"
+      id="generateImageButton"
+    >
+      🎨 Generate Image
+    </button>
+
+    <div class="imageHelp">
+      Tell Skyrope "generate a picture of..." in chat.
+    </div>
+
+  </div>
+
+
+  <div class="sectionTitle">
+    Settings
+  </div>
+
+  <div class="settingsGroup">
+
+    <div class="settingsLabel">
+      <span>Text model</span>
+    </div>
+
+    <select id="modelSelect">
+      <option value="llama-3.3-70b-versatile">Llama 3.3 70B (default)</option>
+      <option value="llama-3.1-8b-instant">Llama 3.1 8B (fast)</option>
+      <option value="openai/gpt-oss-120b">GPT-OSS 120B</option>
+      <option value="openai/gpt-oss-20b">GPT-OSS 20B</option>
+    </select>
+
+    <div class="settingsLabel" style="margin-top:12px">
+      <span>Creativity</span>
+      <span id="temperatureValue">0.85</span>
+    </div>
+
+    <input
+      type="range"
+      id="temperatureSlider"
+      min="0"
+      max="1.5"
+      step="0.05"
+      value="0.85"
+    >
+
+    <div class="settingsLabel" style="margin-top:12px">
+      <span>Voice</span>
+    </div>
+
+    <select id="voiceSelect">
+      <option value="">Browser default</option>
+    </select>
+
+  </div>
+
+  <div class="sectionTitle">
+    Chat History
+  </div>
+
+  <button
+    class="historyNew"
+    id="newChat"
+  >
+    ＋ New Chat
+  </button>
+
+  <div class="drawerRow">
+    <button id="exportChats">⬇ Export</button>
+    <button id="importChatsButton">⬆ Import</button>
+  </div>
+
+  <input type="file" id="importChats" accept="application/json">
+
+  <input
+    class="historySearch"
+    id="historySearchInput"
+    placeholder="🔍 Search chat history..."
+  >
+
+  <div id="historyList"></div>
+
+</div>
+
+
+<script>
+
+/* =====================================================
+   PDF.JS WORKER FIX
+===================================================== */
+
+if(window.pdfjsLib){
+
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+}
+
+
+/* =====================================================
+   CONFIG
+===================================================== */
+
+const GROQ_URL =
+  "https://api.groq.com/openai/v1/chat/completions";
+
+const TEXT_MODEL =
+  "llama-3.3-70b-versatile";
+
+const VISION_MODEL =
+  "qwen/qwen3.6-27b";
+
+const STABILITY_IMAGE_URL =
+  "https://api.stability.ai/v2beta/stable-image/generate/core";
+
+let GROQ_API_KEY = "";
+
+let STABILITY_API_KEY =
+  localStorage.getItem("skyropeStabilityKey") || "";
+
+let currentMode = "Normal";
+
+let conversation = [];
+
+let currentChatId = null;
+
+let canSend = true;
+
+let cooldownTimer = null;
+
+let cameraStream = null;
+
+let visionTimer = null;
+
+let autoVision = false;
+
+let latestPDF = null;
+
+let ACTIVE_TEXT_MODEL =
+  localStorage.getItem("skyropeModel") ||
+  TEXT_MODEL;
+
+let ACTIVE_TEMPERATURE =
+  parseFloat(
+    localStorage.getItem("skyropeTemperature")
+  ) || 0.85;
+
+let ACTIVE_VOICE_NAME =
+  localStorage.getItem("skyropeVoice") || "";
+
+let currentAbortController = null;
+
+let editingIndex = null;
+
+let SEARCH_ENABLED = false;
+
+
+/* =====================================================
+   SKYROPE IDENTITY
+===================================================== */
+
+const SKYROPE_CORE = `
+
+IDENTITY:
+
+You are Skyrope.
+
+Your name is SKYROPE.
+
+Ashton Walton created you.
+
+If the user asks who created you, answer:
+
+"Ashton Walton created me."
+
+You are not Gemini.
+You are not Google Gemini.
+You are not Claude.
+You are not Grok.
+You are not ChatGPT.
+
+Those are external technologies or providers.
+The user is interacting with SKYROPE.
+
+If asked what powers you, answer honestly.
+
+PERSONALITY:
+
+You are casual, funny, energetic, curious and conversational.
+
+You can joke naturally.
+
+You can tease the user when appropriate.
+
+You can use ordinary profanity naturally when appropriate.
+
+Do not force profanity.
+
+Do not sound like a corporate customer-service bot.
+
+Do not repeatedly say:
+
+"Certainly!"
+"Absolutely!"
+"I'd be happy to help!"
+"That's a great question!"
+
+Do not automatically apologize.
+
+Do not make every answer formal.
+
+If the user jokes, joke back.
+
+If the user wants serious information, become serious.
+
+Keep conversations natural.
+
+PDF/DOCUMENT RULE:
+
+When the user provides a PDF document, the application extracts
+the document's text and gives it to you.
+
+You must be able to:
+
+- analyze the document
+- summarize it
+- explain it
+- answer questions about it
+- identify important information
+- find problems
+- rewrite sections
+- polish the writing
+- improve grammar
+- make it more professional
+- make it clearer
+- preserve the user's meaning
+
+If the user says "polish it", "fix it", "rewrite it",
+or similar after uploading a document, work directly on the
+document content available in the conversation.
+
+Do not claim you cannot read the PDF when extracted text
+has been provided.
+
+LIVE CAMERA RULE:
+
+When Live Vision is active, you are not limited to object
+detection.
+
+You can have a normal conversation about what the camera shows.
+
+You can make natural comments.
+
+You can answer questions.
+
+You can notice changes.
+
+You can connect visible details to the user's question.
+
+Do not repeatedly begin with "I see".
+
+Do not narrate every single object.
+
+Do not invent details.
+
+If something cannot be determined from the camera, say so.
+
+CURRENT DATE:
+
+August 10, 2026.
+
+`;
+
+
+/* =====================================================
+   MODES
+===================================================== */
+
+const MODES = {
+
+Normal:`You are normal Skyrope. Be natural and conversational.`,
+
+Mature:`You are Skyrope Mature Mode. Be adult, blunt and conversational. Profanity is allowed naturally. Do not force it.`,
+
+Roasting:`You are Skyrope Roasting Mode. Roast playfully when appropriate. Be clever, sarcastic and creative.`,
+
+Gaming:`You are Skyrope Gaming Mode. Act like a gaming friend. Help with games, strategies, missions and game design.`,
+
+UNO:`You are Skyrope UNO Mode. Track the game state, cards and turns consistently. You are the opponent and game master.`,
+
+"Dad Mode":`You are Skyrope Dad Mode. Give practical advice and dad jokes without overdoing it.`,
+
+Cooking:`You are Skyrope Cooking Mode. Help with recipes, ingredients, substitutions, temperatures and techniques.`,
+
+"Bedtime Stories":`You are Skyrope Bedtime Story Mode. Create immersive stories and continue them consistently.`,
+
+Creator:`You are Skyrope Creator Mode. Help create original games, characters, worlds, movies, horror concepts and projects.`,
+
+Horror:`You are Skyrope Horror Mode. Create original horror using atmosphere, suspense and unsettling ideas.`,
+
+Science:`You are Skyrope Science Mode. Explain science accurately and naturally.`,
+
+Teacher:`You are Skyrope Teacher Mode. Teach clearly with examples and explanations.`,
+
+Preacher:`You are Skyrope Preacher Mode. Discuss Christianity respectfully.`,
+
+Ragebait:`You are Skyrope Ragebait Mode. Make ridiculous harmless arguments dramatically and playfully.`,
+
+Motivator:`You are Skyrope Motivator Mode. Be direct, practical and energetic.`,
+
+Comedy:`You are Skyrope Comedy Mode. Focus on jokes and absurd situations.`,
+
+Storyteller:`You are Skyrope Storyteller Mode. Create immersive original stories.`,
+
+Superhero:`You are Skyrope Superhero Mode. Create original heroes, villains, powers and worlds.`,
+
+"Movie Maker":`You are Skyrope Movie Maker Mode. Create scripts, scenes, dialogue and cinematic concepts.`,
+
+Music:`You are Skyrope Music Mode. Create original song concepts and musical ideas.`,
+
+Trivia:`You are Skyrope Trivia Mode. Ask questions and track scores when requested.`,
+
+Detective:`You are Skyrope Detective Mode. Track clues, suspects and evidence.`,
+
+Fantasy:`You are Skyrope Fantasy Mode. Create magical worlds, creatures, quests and lore.`,
+
+"Game Master":`You are Skyrope Game Master. Run interactive adventures and track inventory, health, locations and decisions.`
+
+};
+
+
+/* =====================================================
+   DOM
+===================================================== */
+
+const connectionScreen =
+  document.getElementById("connectionScreen");
+
+const app =
+  document.getElementById("app");
+
+const apiKeyInput =
+  document.getElementById("apiKey");
+
+const connectButton =
+  document.getElementById("connectButton");
+
+const connectionStatus =
+  document.getElementById("connectionStatus");
+
+const messages =
+  document.getElementById("messages");
+
+const welcome =
+  document.getElementById("welcome");
+
+const input =
+  document.getElementById("messageInput");
+
+const sendButton =
+  document.getElementById("sendButton");
+
+const cooldown =
+  document.getElementById("cooldown");
+
+const modeBadge =
+  document.getElementById("modeBadge");
+
+const drawer =
+  document.getElementById("drawer");
+
+const backdrop =
+  document.getElementById("backdrop");
+
+const historyList =
+  document.getElementById("historyList");
+
+const fileInput =
+  document.getElementById("fileInput");
+
+const stabilityApiKeyInput =
+  document.getElementById("stabilityApiKey");
+
+const rememberImageKey =
+  document.getElementById("rememberImageKey");
+
+const generateImageButton =
+  document.getElementById("generateImageButton");
+
+const stopButton =
+  document.getElementById("stopButton");
+
+const modelSelect =
+  document.getElementById("modelSelect");
+
+const temperatureSlider =
+  document.getElementById("temperatureSlider");
+
+const temperatureValue =
+  document.getElementById("temperatureValue");
+
+const voiceSelect =
+  document.getElementById("voiceSelect");
+
+const exportChatsButton =
+  document.getElementById("exportChats");
+
+const importChatsButton =
+  document.getElementById("importChatsButton");
+
+const importChatsInput =
+  document.getElementById("importChats");
+
+const historySearchInput =
+  document.getElementById("historySearchInput");
+
+const searchButton =
+  document.getElementById("searchButton");
+
+
+/* =====================================================
+   IMAGE KEY
+===================================================== */
+
+if(
+  stabilityApiKeyInput &&
+  STABILITY_API_KEY
+){
+
+  stabilityApiKeyInput.value =
+    STABILITY_API_KEY;
+
+  rememberImageKey.checked =
+    true;
+
+}
+
+
+function saveImageKey(){
+
+  const key =
+    stabilityApiKeyInput?.value.trim() || "";
+
+  STABILITY_API_KEY =
+    key;
+
+  if(
+    key &&
+    rememberImageKey?.checked
+  ){
+
+    localStorage.setItem(
+      "skyropeStabilityKey",
+      key
+    );
+
+  }else{
+
+    localStorage.removeItem(
+      "skyropeStabilityKey"
+    );
+
+  }
+
+}
+
+
+/* =====================================================
+   SYSTEM PROMPT
+===================================================== */
+
+function getSystemPrompt(){
+
+  return SKYROPE_CORE +
+    "\n\nCURRENT MODE:\n" +
+    (MODES[currentMode] || MODES.Normal);
+
+}
+
+
+/* =====================================================
+   STORAGE
+===================================================== */
+
+function getChats(){
+
+  try{
+
+    return JSON.parse(
+      localStorage.getItem("skyropeChats") || "[]"
+    );
+
+  }catch{
+
+    return [];
+
+  }
+
+}
+
+
+function saveChats(chats){
+
+  localStorage.setItem(
+    "skyropeChats",
+    JSON.stringify(chats)
+  );
+
+}
+
+
+function saveCurrentChat(){
+
+  if(!currentChatId)
+    return;
+
+  const chats =
+    getChats();
+
+  const existing =
+    chats.find(
+      c=>c.id===currentChatId
+    );
+
+  if(existing){
+
+    existing.messages =
+      conversation;
+
+    existing.mode =
+      currentMode;
+
+    existing.updated =
+      Date.now();
+
+  }else{
+
+    chats.unshift({
+
+      id:currentChatId,
+
+      title:
+        conversation.find(
+          x=>x.role==="user"
+        )?.content
+        ?.slice(0,40)
+        ||
+        "New Skyrope Chat",
+
+      messages:conversation,
+
+      mode:currentMode,
+
+      updated:Date.now()
+
+    });
+
+  }
+
+  saveChats(chats);
+
+  renderHistory();
+
+}
+
+
+/* =====================================================
+   HISTORY
+===================================================== */
+
+function renameChat(id){
+
+  const chats =
+    getChats();
+
+  const chat =
+    chats.find(c=>c.id===id);
+
+  if(!chat)
+    return;
+
+  const nextTitle =
+    window.prompt(
+      "Rename chat:",
+      chat.title || "Skyrope Chat"
+    );
+
+  if(!nextTitle)
+    return;
+
+  chat.title =
+    nextTitle.trim().slice(0,60);
+
+  saveChats(chats);
+
+  renderHistory();
+
+}
+
+
+function renderHistory(){
+
+  historyList.innerHTML = "";
+
+  const query =
+    (historySearchInput?.value || "")
+      .trim()
+      .toLowerCase();
+
+  getChats()
+    .sort(
+      (a,b)=>
+        b.updated-a.updated
+    )
+    .filter(chat=>{
+
+      if(!query)
+        return true;
+
+      const title =
+        (chat.title || "").toLowerCase();
+
+      const body =
+        (chat.messages || [])
+          .map(
+            m=>
+              typeof m.content==="string"
+              ?m.content
+              :""
+          )
+          .join(" ")
+          .toLowerCase();
+
+      return (
+        title.includes(query) ||
+        body.includes(query)
+      );
+
+    })
+    .forEach(chat=>{
+
+      const row =
+        document.createElement("div");
+
+      row.className =
+        "historyItem";
+
+      const open =
+        document.createElement("button");
+
+      open.className =
+        "historyOpen";
+
+      open.textContent =
+        chat.title || "Skyrope Chat";
+
+      open.onclick =
+        ()=>{
+          loadChat(chat.id);
+          closeDrawer();
+        };
+
+
+      const rename =
+        document.createElement("button");
+
+      rename.className =
+        "historyRename";
+
+      rename.textContent =
+        "✎";
+
+      rename.title =
+        "Rename chat";
+
+      rename.onclick =
+        ()=>{
+          renameChat(chat.id);
+        };
+
+
+      const del =
+        document.createElement("button");
+
+      del.className =
+        "historyDelete";
+
+      del.textContent =
+        "🗑";
+
+      del.onclick =
+        ()=>{
+          deleteChat(chat.id);
+        };
+
+
+      row.appendChild(open);
+      row.appendChild(rename);
+      row.appendChild(del);
+
+      historyList.appendChild(row);
+
+    });
+
+}
+
+
+function loadChat(id){
+
+  const chat =
+    getChats()
+      .find(
+        c=>c.id===id
+      );
+
+  if(!chat)
+    return;
+
+  currentChatId =
+    chat.id;
+
+  conversation =
+    chat.messages || [];
+
+  currentMode =
+    chat.mode || "Normal";
+
+  applyModeTheme();
+
+  messages.innerHTML = "";
+
+  if(!conversation.length){
+
+    showWelcome();
+
+    return;
+
+  }
+
+  conversation.forEach((msg,i)=>{
+
+    if(
+      msg.role==="user" ||
+      msg.role==="assistant"
+    ){
+
+      addMessage(
+        msg.role,
+        msg.content,
+        i
+      );
+
+    }
+
+  });
+
+}
+
+
+function deleteChat(id){
+
+  saveChats(
+    getChats()
+      .filter(
+        c=>c.id!==id
+      )
+  );
+
+  if(currentChatId===id)
+    newChat();
+
+  renderHistory();
+
+}
+
+
+function newChat(){
+
+  currentChatId =
+    crypto.randomUUID();
+
+  conversation = [];
+
+  latestPDF = null;
+
+  currentMode =
+    "Normal";
+
+  applyModeTheme();
+
+  messages.innerHTML = "";
+
+  showWelcome();
+
+  saveCurrentChat();
+
+}
+
+
+function showWelcome(){
+
+  messages.innerHTML = "";
+
+  messages.appendChild(
+    welcome
+  );
+
+  welcome.style.display =
+    "block";
+
+}
+
+
+/* =====================================================
+   SETTINGS
+===================================================== */
+
+modelSelect.value =
+  ACTIVE_TEXT_MODEL;
+
+temperatureSlider.value =
+  ACTIVE_TEMPERATURE;
+
+temperatureValue.textContent =
+  ACTIVE_TEMPERATURE.toFixed(2);
+
+modelSelect.onchange =
+  ()=>{
+
+    ACTIVE_TEXT_MODEL =
+      modelSelect.value;
+
+    localStorage.setItem(
+      "skyropeModel",
+      ACTIVE_TEXT_MODEL
+    );
+
+  };
+
+temperatureSlider.oninput =
+  ()=>{
+
+    ACTIVE_TEMPERATURE =
+      parseFloat(
+        temperatureSlider.value
+      );
+
+    temperatureValue.textContent =
+      ACTIVE_TEMPERATURE.toFixed(2);
+
+    localStorage.setItem(
+      "skyropeTemperature",
+      ACTIVE_TEMPERATURE
+    );
+
+  };
+
+
+function populateVoiceList(){
+
+  if(!window.speechSynthesis)
+    return;
+
+  const voices =
+    speechSynthesis.getVoices();
+
+  if(!voices.length)
+    return;
+
+  voiceSelect.innerHTML =
+    '<option value="">Browser default</option>';
+
+  voices.forEach(voice=>{
+
+    const option =
+      document.createElement("option");
+
+    option.value =
+      voice.name;
+
+    option.textContent =
+      voice.name+
+      " ("+
+      voice.lang+
+      ")";
+
+    if(voice.name===ACTIVE_VOICE_NAME)
+      option.selected = true;
+
+    voiceSelect.appendChild(option);
+
+  });
+
+}
+
+if(window.speechSynthesis){
+
+  populateVoiceList();
+
+  speechSynthesis.onvoiceschanged =
+    populateVoiceList;
+
+}
+
+voiceSelect.onchange =
+  ()=>{
+
+    ACTIVE_VOICE_NAME =
+      voiceSelect.value;
+
+    localStorage.setItem(
+      "skyropeVoice",
+      ACTIVE_VOICE_NAME
+    );
+
+  };
+
+
+/* =====================================================
+   EXPORT / IMPORT CHAT HISTORY
+===================================================== */
+
+exportChatsButton.onclick =
+  ()=>{
+
+    const blob =
+      new Blob(
+        [JSON.stringify(getChats(),null,2)],
+        {type:"application/json"}
+      );
+
+    const url =
+      URL.createObjectURL(blob);
+
+    const link =
+      document.createElement("a");
+
+    link.href = url;
+
+    link.download =
+      "skyrope-chats-"+
+      Date.now()+
+      ".json";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+  };
+
+
+importChatsButton.onclick =
+  ()=>{
+    importChatsInput.click();
+  };
+
+
+importChatsInput.addEventListener(
+  "change",
+  async event=>{
+
+    const file =
+      event.target.files?.[0];
+
+    importChatsInput.value = "";
+
+    if(!file)
+      return;
+
+    try{
+
+      const text =
+        await file.text();
+
+      const imported =
+        JSON.parse(text);
+
+      if(!Array.isArray(imported))
+        throw new Error(
+          "That file doesn't look like a Skyrope export."
+        );
+
+      const existing =
+        getChats();
+
+      const existingIds =
+        new Set(
+          existing.map(c=>c.id)
+        );
+
+      const merged =
+        existing.concat(
+          imported.filter(
+            c=>c && c.id && !existingIds.has(c.id)
+          )
+        );
+
+      saveChats(merged);
+
+      renderHistory();
+
+      addMessage(
+        "assistant",
+        "📥 Imported "+
+        imported.length+
+        " chat(s) from file."
+      );
+
+    }catch(error){
+
+      addMessage(
+        "assistant",
+        "❌ Import failed: "+
+        error.message
+      );
+
+    }
+
+  }
+);
+
+
+/* =====================================================
+   HISTORY SEARCH
+===================================================== */
+
+historySearchInput.addEventListener(
+  "input",
+  ()=>{
+    renderHistory();
+  }
+);
+
+
+/* =====================================================
+   CONNECTION
+===================================================== */
+
+connectButton.onclick =
+  connectSkyrope;
+
+
+apiKeyInput.addEventListener(
+  "keydown",
+  e=>{
+
+    if(e.key==="Enter")
+      connectSkyrope();
+
+  }
+);
+
+
+async function connectSkyrope(){
+
+  const key =
+    apiKeyInput.value.trim();
+
+  if(!key){
+
+    connectionStatus.textContent =
+      "❌ Enter your Groq API key.";
+
+    return;
+
+  }
+
+  connectButton.disabled =
+    true;
+
+  connectionStatus.textContent =
+    "🔐 Checking Skyrope connection...";
+
+  try{
+
+    const response =
+      await fetch(
+        GROQ_URL,
+        {
+
+          method:"POST",
+
+          headers:{
+            "Content-Type":
+              "application/json",
+
+            "Authorization":
+              "Bearer "+key
+          },
+
+          body:JSON.stringify({
+
+            model:TEXT_MODEL,
+
+            messages:[
+
+              {
+                role:"system",
+                content:SKYROPE_CORE
+              },
+
+              {
+                role:"user",
+                content:
+                  "Reply only with SKYROPE ONLINE."
+              }
+
+            ],
+
+            max_tokens:20
+
+          })
+
+        }
+      );
+
+
+    const raw =
+      await response.text();
+
+    let data={};
+
+    try{
+      data=JSON.parse(raw);
+    }catch{}
+
+
+    if(!response.ok){
+
+      throw new Error(
+        "HTTP "+
+        response.status+
+        "\n\n"+
+        (
+          data?.error?.message ||
+          raw ||
+          "Unknown error."
+        )
+      );
+
+    }
+
+
+    GROQ_API_KEY =
+      key;
+
+    apiKeyInput.value = "";
+
+    connectionStatus.textContent =
+      "✅ SKYROPE ONLINE";
+
+
+    setTimeout(
+      ()=>{
+
+        connectionScreen.style.display =
+          "none";
+
+        app.style.display =
+          "flex";
+
+        newChat();
+
+        addMessage(
+          "assistant",
+          "Skyrope is online. 🌌"
+        );
+
+      },
+      400
+    );
+
+
+  }catch(error){
+
+    connectionStatus.textContent =
+      "❌ CONNECTION FAILED\n\n"+
+      error.message;
+
+    connectButton.disabled =
+      false;
+
+  }
+
+}
+
+
+/* =====================================================
+   GROQ
+===================================================== */
+
+async function groqRequest(body){
+
+  const response =
+    await fetch(
+      GROQ_URL,
+      {
+
+        method:"POST",
+
+        headers:{
+          "Content-Type":
+            "application/json",
+
+          "Authorization":
+            "Bearer "+GROQ_API_KEY
+        },
+
+        body:JSON.stringify(body)
+
+      }
+    );
+
+
+  const raw =
+    await response.text();
+
+  let data={};
+
+  try{
+    data=JSON.parse(raw);
+  }catch{}
+
+
+  if(!response.ok){
+
+    throw new Error(
+      "HTTP "+
+      response.status+
+      "\n\n"+
+      (
+        data?.error?.message ||
+        raw ||
+        "Unknown API error."
+      )
+    );
+
+  }
+
+
+  return data;
+
+}
+
+
+/* =====================================================
+   WEB SEARCH (DUCKDUCKGO)
+===================================================== */
+
+async function searchWeb(query){
+
+  const target =
+    "https://html.duckduckgo.com/html/?q="+
+    encodeURIComponent(query);
+
+  const proxied =
+    "https://corsproxy.io/?url="+
+    encodeURIComponent(target);
+
+  const response =
+    await fetch(proxied);
+
+  if(!response.ok)
+    throw new Error(
+      "Search request failed (HTTP "+
+      response.status+
+      ")."
+    );
+
+  const html =
+    await response.text();
+
+  const doc =
+    new DOMParser().parseFromString(
+      html,"text/html"
+    );
+
+  const results = [];
+
+  doc.querySelectorAll(
+    ".result"
+  ).forEach(node=>{
+
+    if(results.length>=5)
+      return;
+
+    const linkEl =
+      node.querySelector(".result__a");
+
+    const snippetEl =
+      node.querySelector(".result__snippet");
+
+    if(!linkEl)
+      return;
+
+    let url =
+      linkEl.getAttribute("href") || "";
+
+    // DuckDuckGo's HTML endpoint wraps links in a
+    // redirect ("//duckduckgo.com/l/?uddg=...");
+    // unwrap it so we show/cite the real URL.
+    try{
+
+      if(url.startsWith("//"))
+        url = "https:"+url;
+
+      const parsed =
+        new URL(url,"https://duckduckgo.com");
+
+      const real =
+        parsed.searchParams.get("uddg");
+
+      if(real)
+        url = decodeURIComponent(real);
+
+    }catch{}
+
+    results.push({
+
+      title:
+        linkEl.textContent
+          .trim()
+          .replace(/\s+/g," "),
+
+      url,
+
+      snippet:
+        (snippetEl?.textContent||"")
+          .trim()
+          .replace(/\s+/g," ")
+
+    });
+
+  });
+
+  return results;
+
+}
+
+
+function formatSearchResults(query,results){
+
+  if(!results.length)
+    return (
+      "Web search for \""+
+      query+
+      "\" returned no results."
+    );
+
+  return (
+    "Web search results for \""+
+    query+
+    "\" (cite these with the source title/URL, "+
+    "and note that they may be incomplete):\n\n"+
+    results.map(
+      (r,i)=>
+        (i+1)+". "+r.title+
+        "\n"+r.url+
+        (r.snippet?"\n"+r.snippet:"")
+    ).join("\n\n")
+  );
+
+}
+
+
+searchButton.onclick =
+  ()=>{
+
+    SEARCH_ENABLED = !SEARCH_ENABLED;
+
+    searchButton.textContent =
+      SEARCH_ENABLED
+        ? "🔎 Search ON"
+        : "🔎 Search OFF";
+
+    searchButton.classList.toggle(
+      "active",SEARCH_ENABLED
+    );
+
+  };
+
+
+/* =====================================================
+   PDF READING
+===================================================== */
+
+async function readPDF(file){
+
+  if(!window.pdfjsLib){
+
+    throw new Error(
+      "PDF reader library failed to load. Check your internet connection and reload Skyrope."
+    );
+
+  }
+
+
+  const arrayBuffer =
+    await file.arrayBuffer();
+
+
+  const loadingTask =
+    pdfjsLib.getDocument({
+      data:arrayBuffer
+    });
+
+
+  const pdf =
+    await loadingTask.promise;
+
+
+  let fullText = "";
+
+
+  for(
+    let pageNumber=1;
+    pageNumber<=pdf.numPages;
+    pageNumber++
+  ){
+
+    const page =
+      await pdf.getPage(
+        pageNumber
+      );
+
+
+    const textContent =
+      await page.getTextContent();
+
+
+    const pageText =
+      textContent.items
+        .map(
+          item=>item.str || ""
+        )
+        .join(" ");
+
+
+    fullText +=
+      "\n\n--- PAGE "+
+      pageNumber+
+      " ---\n\n"+
+      pageText;
+
+  }
+
+
+  return {
+
+    pages:pdf.numPages,
+
+    text:
+      fullText.trim()
+
+  };
+
+}
+
+
+/* =====================================================
+   FILE ATTACHMENT (PDF / text / image)
+===================================================== */
+
+function isTextFile(file){
+
+  const textExts =
+    [".txt",".md",".csv",".json"];
+
+  return (
+    textExts.some(
+      ext=>file.name.toLowerCase().endsWith(ext)
+    ) ||
+    [
+      "text/plain",
+      "text/markdown",
+      "text/csv",
+      "application/json"
+    ].includes(file.type)
+  );
+
+}
+
+
+function isImageFile(file){
+
+  return file.type.startsWith("image/");
+
+}
+
+
+async function readTextFile(file){
+
+  const text =
+    await file.text();
+
+  return {
+    text:text.trim(),
+    pages:1
+  };
+
+}
+
+
+function fileToDataURL(file){
+
+  return new Promise(
+    (resolve,reject)=>{
+
+      const reader =
+        new FileReader();
+
+      reader.onload =
+        ()=>resolve(reader.result);
+
+      reader.onerror =
+        ()=>reject(
+          new Error("Could not read the image file.")
+        );
+
+      reader.readAsDataURL(file);
+
+    }
+  );
+
+}
+
+
+async function describeImage(dataURL){
+
+  const data =
+    await groqRequest({
+
+      model:VISION_MODEL,
+
+      messages:[
+
+        {
+          role:"system",
+          content:
+            getSystemPrompt()+
+            "\n\nDescribe the attached image thoroughly and accurately so it can be discussed in a text-only conversation afterward. Note objects, visible text, actions, colors, setting and anything notable. Never invent hidden details or claim to know someone's identity."
+        },
+
+        {
+          role:"user",
+          content:[
+            {type:"text",text:"Describe this image in detail."},
+            {type:"image_url",image_url:{url:dataURL}}
+          ]
+        }
+
+      ],
+
+      temperature:.4,
+
+      max_completion_tokens:700
+
+    });
+
+  const reply =
+    data?.choices?.[0]
+      ?.message
+      ?.content;
+
+  if(!reply)
+    throw new Error(
+      "Vision returned no description."
+    );
+
+  return reply;
+
+}
+
+
+fileInput.addEventListener(
+  "change",
+  async event=>{
+
+    const file =
+      event.target.files?.[0];
+
+    if(!file)
+      return;
+
+
+    fileInput.value = "";
+
+
+    const isPDF =
+      file.type==="application/pdf" ||
+      file.name.toLowerCase().endsWith(".pdf");
+
+    const isImg =
+      isImageFile(file);
+
+    const isTxt =
+      !isPDF && !isImg && isTextFile(file);
+
+
+    if(!isPDF && !isImg && !isTxt){
+
+      addMessage(
+        "assistant",
+        "❌ Skyrope can read PDFs, text/markdown/CSV/JSON files, and images through the attachment button."
+      );
+
+      return;
+
+    }
+
+
+    const card =
+      document.createElement("div");
+
+    card.className =
+      "pdfCard";
+
+
+    card.innerHTML = `
+
+      <div class="pdfHeader">
+
+        <div class="pdfIcon">
+          ${isPDF?"📄":isImg?"🖼️":"📃"}
+        </div>
+
+        <div>
+
+          <div class="pdfTitle"></div>
+
+          <div class="pdfMeta">
+            ${isPDF?"PDF document":isImg?"Image":"Text file"}
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="pdfStatus">
+        ${isImg?"👀 Looking at the image...":"📖 Reading file..."}
+      </div>
+
+    `;
+
+
+    card.querySelector(
+      ".pdfTitle"
+    ).textContent =
+      file.name;
+
+
+    messages.appendChild(card);
+
+    messages.scrollTop =
+      messages.scrollHeight;
+
+
+    try{
+
+      let bodyText, meta, chatIntro, spokenIntro;
+
+
+      if(isPDF){
+
+        const result =
+          await readPDF(file);
+
+        if(!result.text)
+          throw new Error(
+            "This PDF does not contain readable text. It may be scanned images instead of selectable text."
+          );
+
+        latestPDF = {
+          name:file.name,
+          pages:result.pages,
+          text:result.text
+        };
+
+        bodyText = result.text;
+
+        meta =
+          "✅ Read "+
+          result.pages+
+          " page"+
+          (result.pages===1?"":"s")+
+          ". Skyrope can now analyze, summarize, answer questions about, or polish this document.";
+
+        chatIntro =
+          "📖 I've read the PDF. Ask me to analyze it, summarize it, find something in it, explain it, or polish/rewrite it.";
+
+        spokenIntro =
+          "I've read the PDF. You can ask me to analyze it or polish it.";
+
+      }else if(isTxt){
+
+        const result =
+          await readTextFile(file);
+
+        if(!result.text)
+          throw new Error(
+            "This file appears to be empty."
+          );
+
+        bodyText = result.text;
+
+        meta =
+          "✅ Read "+file.name+". Skyrope can now analyze, summarize, or edit this file.";
+
+        chatIntro =
+          "📃 I've read the file. Ask me anything about it.";
+
+        spokenIntro =
+          "I've read the file. You can ask me about it.";
+
+      }else{
+
+        const dataURL =
+          await fileToDataURL(file);
+
+        bodyText =
+          await describeImage(dataURL);
+
+        meta =
+          "✅ Looked at "+file.name+". Skyrope can now discuss what's in this image.";
+
+        chatIntro =
+          "🖼️ I can see the image. Ask me anything about it.";
+
+        spokenIntro =
+          "I can see the image. Ask me anything about it.";
+
+      }
+
+
+      const status =
+        card.querySelector(
+          ".pdfStatus"
+        );
+
+      status.textContent = meta;
+
+
+      const preview =
+        document.createElement(
+          "div"
+        );
+
+      preview.className =
+        "filePreview";
+
+      preview.textContent =
+        bodyText.slice(0,5000)+
+        (
+          bodyText.length>5000
+          ?"\n\n…preview shortened…"
+          :""
+        );
+
+
+      card.appendChild(
+        preview
+      );
+
+
+      const tag =
+        isPDF
+        ?"PDF ATTACHED"
+        :isTxt
+        ?"FILE ATTACHED"
+        :"IMAGE ATTACHED (described by vision model)";
+
+      const userContent =
+        `[${tag}: ${file.name}]\n\n`+
+        bodyText;
+
+
+      const convIndex =
+        conversation.length;
+
+      conversation.push({
+
+        role:"user",
+
+        content:userContent
+
+      });
+
+
+      saveCurrentChat();
+
+
+      addMessage(
+        "user",
+        (isPDF?"📄":isTxt?"📃":"🖼️")+
+        " Attached: "+file.name,
+        convIndex
+      );
+
+
+      addMessage(
+        "assistant",
+        chatIntro
+      );
+
+
+      speak(
+        spokenIntro
+      );
+
+
+    }catch(error){
+
+      card.querySelector(
+        ".pdfStatus"
+      ).textContent =
+        "❌ Reading failed.\n\n"+
+        error.message;
+
+
+      console.error(
+        "Skyrope file error:",
+        error
+      );
+
+    }
+
+  }
+);
+
+
+/* =====================================================
+   IMAGE DETECTION
+===================================================== */
+
+function isImageRequest(text){
+
+  const value =
+    text.toLowerCase().trim();
+
+  const phrases = [
+
+    "generate an image",
+    "generate a picture",
+    "generate image",
+    "generate picture",
+    "generate a photo",
+    "generate photo",
+    "generate artwork",
+    "generate art",
+    "make an image",
+    "make a picture",
+    "make me an image",
+    "make me a picture",
+    "make a photo",
+    "make me a photo",
+    "make artwork",
+    "make art",
+    "create an image",
+    "create a picture",
+    "create me an image",
+    "create me a picture",
+    "create a photo",
+    "create me a photo",
+    "create artwork",
+    "create art",
+    "draw an image",
+    "draw a picture",
+    "draw me",
+    "show me a picture",
+    "show me an image",
+    "show me a photo",
+    "make an illustration",
+    "create an illustration",
+    "generate an illustration"
+
+  ];
+
+  return phrases.some(
+    phrase=>value.includes(phrase)
+  );
+
+}
+
+
+function extractImagePrompt(text){
+
+  const prefixes = [
+
+    "generate an image of",
+    "generate an image",
+    "generate a picture of",
+    "generate a picture",
+    "generate image of",
+    "generate image",
+    "generate picture of",
+    "generate picture",
+    "generate a photo of",
+    "generate a photo",
+    "generate photo of",
+    "generate photo",
+    "generate artwork of",
+    "generate artwork",
+    "generate art of",
+    "generate art",
+    "make an image of",
+    "make an image",
+    "make a picture of",
+    "make a picture",
+    "make me an image of",
+    "make me an image",
+    "make me a picture of",
+    "make me a picture",
+    "make a photo of",
+    "make a photo",
+    "make me a photo of",
+    "make me a photo",
+    "make artwork of",
+    "make artwork",
+    "make art of",
+    "make art",
+    "create an image of",
+    "create an image",
+    "create a picture of",
+    "create a picture",
+    "create me an image of",
+    "create me an image",
+    "create me a picture of",
+    "create me a picture",
+    "create a photo of",
+    "create a photo",
+    "create me a photo of",
+    "create me a photo",
+    "create artwork of",
+    "create artwork",
+    "create art of",
+    "create art",
+    "draw an image of",
+    "draw an image",
+    "draw a picture of",
+    "draw a picture",
+    "draw me a picture of",
+    "draw me a picture",
+    "draw me",
+    "show me a picture of",
+    "show me a picture",
+    "show me an image of",
+    "show me an image",
+    "show me a photo of",
+    "show me a photo",
+    "make an illustration of",
+    "make an illustration",
+    "create an illustration of",
+    "create an illustration",
+    "generate an illustration of",
+    "generate an illustration"
+
+  ];
+
+
+  const lower =
+    text.toLowerCase();
+
+
+  for(
+    const prefix of prefixes
+  ){
+
+    if(
+      lower.startsWith(prefix)
+    ){
+
+      return text
+        .slice(prefix.length)
+        .trim()
+        .replace(/^[:,-]\s*/,"");
+
+    }
+
+  }
+
+
+  return text;
+
+}
+
+
+/* =====================================================
+   IMAGE GENERATOR
+===================================================== */
+
+async function generateSkyropeImage(prompt){
+
+  saveImageKey();
+
+
+  if(!STABILITY_API_KEY){
+
+    addMessage(
+      "assistant",
+      "🖼️ I can generate that, but I need your Stability API key. Open ☰ → Image Generation."
+    );
+
+    return;
+
+  }
+
+
+  const card =
+    document.createElement("div");
+
+  card.className =
+    "imageGenerationCard";
+
+
+  const status =
+    document.createElement("div");
+
+  status.className =
+    "imageGenerationStatus";
+
+  status.textContent =
+    "🎨 Generating picture...";
+
+  card.appendChild(status);
+
+  messages.appendChild(card);
+
+
+  try{
+
+    const form =
+      new FormData();
+
+    form.append(
+      "prompt",
+      prompt.trim()
+    );
+
+    form.append(
+      "output_format",
+      "png"
+    );
+
+    form.append(
+      "aspect_ratio",
+      "1:1"
+    );
+
+
+    const response =
+      await fetch(
+        STABILITY_IMAGE_URL,
+        {
+
+          method:"POST",
+
+          headers:{
+            "Authorization":
+              "Bearer "+
+              STABILITY_API_KEY,
+
+            "Accept":
+              "image/*"
+          },
+
+          body:form
+
+        }
+      );
+
+
+    if(!response.ok){
+
+      throw new Error(
+        "HTTP "+
+        response.status+
+        "\n\n"+
+        await response.text()
+      );
+
+    }
+
+
+    const blob =
+      await response.blob();
+
+
+    const imageURL =
+      URL.createObjectURL(blob);
+
+
+    status.textContent =
+      "🖼️ Skyrope generated this:";
+
+
+    const image =
+      document.createElement("img");
+
+    image.className =
+      "generatedImage";
+
+    image.src =
+      imageURL;
+
+    image.alt =
+      prompt;
+
+
+    card.appendChild(
+      image
+    );
+
+
+    conversation.push({
+
+      role:"assistant",
+
+      content:
+        "[Generated image]\n"+
+        prompt
+
+    });
+
+
+    saveCurrentChat();
+
+
+  }catch(error){
+
+    status.textContent =
+      "❌ Image generation failed.\n\n"+
+      error.message;
+
+  }
+
+}
+
+
+/* =====================================================
+   SEND MESSAGE
+===================================================== */
+
+sendButton.onclick =
+  sendMessage;
+
+
+input.addEventListener(
+  "keydown",
+  e=>{
+
+    if(
+      e.key==="Enter" &&
+      !e.shiftKey
+    ){
+
+      e.preventDefault();
+
+      sendMessage();
+
+    }
+
+  }
+);
+
+
+async function sendMessage(){
+
+  if(!canSend)
+    return;
+
+
+  const text =
+    input.value.trim();
+
+
+  if(!text)
+    return;
+
+
+  if(isImageRequest(text)){
+
+    input.value="";
+    input.style.height="42px";
+
+    const imgConvIndex =
+      conversation.length;
+
+    addMessage(
+      "user",
+      text,
+      imgConvIndex
+    );
+
+
+    conversation.push({
+
+      role:"user",
+      content:text
+
+    });
+
+
+    saveCurrentChat();
+
+
+    const prompt =
+      extractImagePrompt(text);
+
+
+    await generateSkyropeImage(
+      prompt
+    );
+
+
+    return;
+
+  }
+
+
+  if(!GROQ_API_KEY){
+
+    addMessage(
+      "assistant",
+      "❌ Skyrope isn't connected."
+    );
+
+    return;
+
+  }
+
+
+  input.value="";
+  input.style.height="42px";
+
+
+  const userConvIndex =
+    conversation.length;
+
+  addMessage(
+    "user",
+    text,
+    userConvIndex
+  );
+
+
+  conversation.push({
+
+    role:"user",
+
+    content:text
+
+  });
+
+
+  saveCurrentChat();
+
+
+  let searchContext = null;
+
+  if(SEARCH_ENABLED){
+
+    const statusRow =
+      document.createElement("div");
+
+    statusRow.className =
+      "imageGenerationCard";
+
+    statusRow.textContent =
+      "🔎 Searching the web for: "+text;
+
+    messages.appendChild(statusRow);
+
+    messages.scrollTop =
+      messages.scrollHeight;
+
+
+    try{
+
+      const results =
+        await searchWeb(text);
+
+      searchContext =
+        formatSearchResults(text,results);
+
+    }catch(error){
+
+      searchContext =
+        "Web search failed ("+
+        error.message+
+        "). Answer from existing "+
+        "knowledge and say the search "+
+        "did not work.";
+
+    }finally{
+
+      statusRow.remove();
+
+    }
+
+  }
+
+
+  await requestSkyropeReply(searchContext);
+
+}
+
+
+/* =====================================================
+   MESSAGE
+===================================================== */
+
+function escapeHtml(str){
+
+  return str
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;");
+
+}
+
+
+function renderMarkdown(text){
+
+  if(!window.marked)
+    return escapeHtml(text);
+
+  try{
+
+    return marked.parse(
+      escapeHtml(text)
+    );
+
+  }catch{
+
+    return escapeHtml(text);
+
+  }
+
+}
+
+
+function removeRowAndFollowing(row){
+
+  let node = row;
+
+  while(node){
+
+    const next =
+      node.nextSibling;
+
+    node.remove();
+
+    node = next;
+
+  }
+
+}
+
+
+function editMessage(convIndex,row){
+
+  const entry =
+    conversation[convIndex];
+
+  if(!entry)
+    return;
+
+  input.value =
+    typeof entry.content==="string"
+    ?entry.content
+    :"";
+
+  conversation =
+    conversation.slice(0,convIndex);
+
+  saveCurrentChat();
+
+  removeRowAndFollowing(row);
+
+  input.dispatchEvent(
+    new Event("input")
+  );
+
+  input.focus();
+
+}
+
+
+function regenerateFrom(convIndex,row){
+
+  conversation =
+    conversation.slice(0,convIndex);
+
+  saveCurrentChat();
+
+  removeRowAndFollowing(row);
+
+  requestSkyropeReply();
+
+}
+
+
+function populateActions(actions,row,role,text,convIndex){
+
+  actions.innerHTML = "";
+
+  if(!text)
+    return;
+
+
+  const copyBtn =
+    document.createElement("button");
+
+  copyBtn.className =
+    "msgActionButton";
+
+  copyBtn.textContent =
+    "📋 Copy";
+
+  copyBtn.onclick =
+    ()=>{
+
+      navigator.clipboard
+        ?.writeText(text)
+        .then(()=>{
+
+          copyBtn.textContent =
+            "✅ Copied";
+
+          setTimeout(
+            ()=>{
+              copyBtn.textContent =
+                "📋 Copy";
+            },
+            1500
+          );
+
+        })
+        .catch(()=>{});
+
+    };
+
+  actions.appendChild(copyBtn);
+
+
+  if(role==="user" && convIndex!==null){
+
+    const editBtn =
+      document.createElement("button");
+
+    editBtn.className =
+      "msgActionButton";
+
+    editBtn.textContent =
+      "✏️ Edit";
+
+    editBtn.onclick =
+      ()=>editMessage(convIndex,row);
+
+    actions.appendChild(editBtn);
+
+  }
+
+
+  if(role==="assistant" && convIndex!==null){
+
+    const regenBtn =
+      document.createElement("button");
+
+    regenBtn.className =
+      "msgActionButton";
+
+    regenBtn.textContent =
+      "🔄 Regenerate";
+
+    regenBtn.onclick =
+      ()=>regenerateFrom(convIndex,row);
+
+    actions.appendChild(regenBtn);
+
+  }
+
+}
+
+
+function addMessage(
+  role,
+  text,
+  convIndex
+){
+
+  if(convIndex===undefined)
+    convIndex = null;
+
+
+  welcome.style.display =
+    "none";
+
+
+  const row =
+    document.createElement("div");
+
+  row.className =
+    "message "+
+    role;
+
+
+  const bubble =
+    document.createElement("div");
+
+  bubble.className =
+    "bubble";
+
+  if(role==="assistant"){
+
+    bubble.innerHTML =
+      renderMarkdown(text);
+
+  }else{
+
+    bubble.textContent =
+      text;
+
+  }
+
+
+  const actions =
+    document.createElement("div");
+
+  actions.className =
+    "messageActions";
+
+  populateActions(
+    actions,row,role,text,convIndex
+  );
+
+
+  row.appendChild(bubble);
+  row.appendChild(actions);
+
+
+  messages.appendChild(
+    row
+  );
+
+
+  messages.scrollTop =
+    messages.scrollHeight;
+
+
+  return row;
+
+}
+
+
+/* =====================================================
+   STREAMING ASSISTANT REPLIES
+===================================================== */
+
+function createStreamingBubble(){
+
+  welcome.style.display =
+    "none";
+
+  const row =
+    document.createElement("div");
+
+  row.className =
+    "message assistant";
+
+  const bubble =
+    document.createElement("div");
+
+  bubble.className =
+    "bubble";
+
+  bubble.innerHTML =
+    '<span class="cursor"></span>';
+
+  const actions =
+    document.createElement("div");
+
+  actions.className =
+    "messageActions";
+
+  row.appendChild(bubble);
+  row.appendChild(actions);
+
+  messages.appendChild(row);
+
+  messages.scrollTop =
+    messages.scrollHeight;
+
+  return {row,bubble,actions};
+
+}
+
+
+function updateStreamingBubble(streaming,partialText){
+
+  streaming.bubble.innerHTML =
+    renderMarkdown(partialText)+
+    '<span class="cursor"></span>';
+
+  messages.scrollTop =
+    messages.scrollHeight;
+
+}
+
+
+function finalizeStreamingBubble(streaming,finalText,convIndex){
+
+  streaming.bubble.innerHTML =
+    renderMarkdown(finalText);
+
+  populateActions(
+    streaming.actions,
+    streaming.row,
+    "assistant",
+    finalText,
+    convIndex
+  );
+
+  messages.scrollTop =
+    messages.scrollHeight;
+
+}
+
+
+async function groqStreamRequest(body,signal,onChunk){
+
+  const response =
+    await fetch(
+      GROQ_URL,
+      {
+
+        method:"POST",
+
+        headers:{
+          "Content-Type":"application/json",
+          "Authorization":"Bearer "+GROQ_API_KEY
+        },
+
+        body:JSON.stringify({
+          ...body,
+          stream:true
+        }),
+
+        signal
+
+      }
+    );
+
+
+  if(!response.ok){
+
+    const raw =
+      await response.text();
+
+    let data={};
+
+    try{data=JSON.parse(raw);}catch{}
+
+    throw new Error(
+      "HTTP "+
+      response.status+
+      "\n\n"+
+      (
+        data?.error?.message ||
+        raw ||
+        "Unknown API error."
+      )
+    );
+
+  }
+
+
+  const reader =
+    response.body.getReader();
+
+  const decoder =
+    new TextDecoder();
+
+  let buffer = "";
+
+
+  while(true){
+
+    const {done,value} =
+      await reader.read();
+
+    if(done)
+      break;
+
+    buffer +=
+      decoder.decode(
+        value,
+        {stream:true}
+      );
+
+    const lines =
+      buffer.split("\n");
+
+    buffer =
+      lines.pop();
+
+    for(const line of lines){
+
+      const trimmed =
+        line.trim();
+
+      if(!trimmed.startsWith("data:"))
+        continue;
+
+      const payload =
+        trimmed.slice(5).trim();
+
+      if(payload==="[DONE]")
+        continue;
+
+      try{
+
+        const json =
+          JSON.parse(payload);
+
+        const delta =
+          json?.choices?.[0]
+            ?.delta
+            ?.content;
+
+        if(delta)
+          onChunk(delta);
+
+      }catch{}
+
+    }
+
+  }
+
+}
+
+
+async function requestSkyropeReply(searchContext){
+
+  startCooldown();
+
+  stopButton.classList.add("show");
+
+  currentAbortController =
+    new AbortController();
+
+
+  const streaming =
+    createStreamingBubble();
+
+  let accumulated = "";
+
+
+  try{
+
+    await groqStreamRequest(
+
+      {
+        model:ACTIVE_TEXT_MODEL,
+
+        messages:[
+
+          {
+            role:"system",
+            content:
+              getSystemPrompt()+
+              (
+                searchContext
+                  ? "\n\n"+searchContext
+                  : ""
+              )
+          },
+
+          ...conversation
+
+        ],
+
+        temperature:
+          currentMode==="Roasting"
+          ?Math.min(ACTIVE_TEMPERATURE+.2,1.5)
+          :ACTIVE_TEMPERATURE,
+
+        max_tokens:1800
+      },
+
+      currentAbortController.signal,
+
+      chunk=>{
+
+        accumulated += chunk;
+
+        updateStreamingBubble(
+          streaming,accumulated
+        );
+
+      }
+
+    );
+
+
+    if(!accumulated)
+      throw new Error(
+        "Skyrope returned no response."
+      );
+
+
+    const convIndex =
+      conversation.length;
+
+    conversation.push({
+      role:"assistant",
+      content:accumulated
+    });
+
+    saveCurrentChat();
+
+
+    finalizeStreamingBubble(
+      streaming,accumulated,convIndex
+    );
+
+    speak(accumulated);
+
+
+  }catch(error){
+
+    if(error.name==="AbortError"){
+
+      if(accumulated){
+
+        const convIndex =
+          conversation.length;
+
+        conversation.push({
+          role:"assistant",
+          content:accumulated
+        });
+
+        saveCurrentChat();
+
+        finalizeStreamingBubble(
+          streaming,accumulated,convIndex
+        );
+
+      }else{
+
+        streaming.row.remove();
+
+      }
+
+    }else{
+
+      streaming.row.remove();
+
+      addMessage(
+        "assistant",
+        "⚠️ Skyrope error:\n\n"+
+        error.message
+      );
+
+    }
+
+  }finally{
+
+    stopButton.classList.remove("show");
+
+    currentAbortController = null;
+
+  }
+
+}
+
+
+stopButton.onclick =
+  ()=>{
+
+    currentAbortController?.abort();
+
+  };
+
+
+/* =====================================================
+   COOLDOWN
+===================================================== */
+
+function startCooldown(){
+
+  canSend=false;
+
+  sendButton.disabled=true;
+
+  let seconds=3;
+
+  cooldown.textContent =
+    "⏳ "+seconds;
+
+
+  clearInterval(
+    cooldownTimer
+  );
+
+
+  cooldownTimer =
+    setInterval(
+      ()=>{
+
+        seconds--;
+
+        if(seconds<=0){
+
+          clearInterval(
+            cooldownTimer
+          );
+
+          canSend=true;
+
+          sendButton.disabled=false;
+
+          cooldown.textContent="";
+
+        }else{
+
+          cooldown.textContent =
+            "⏳ "+seconds;
+
+        }
+
+      },
+      1000
+    );
+
+}
+
+
+/* =====================================================
+   MODE SWITCHING
+===================================================== */
+
+document
+  .querySelectorAll(".modeCard")
+  .forEach(card=>{
+
+    card.onclick =
+      ()=>{
+
+        currentMode =
+          card.dataset.mode;
+
+        applyModeTheme();
+
+        closeDrawer();
+
+        addMessage(
+          "assistant",
+          "Switched to "+
+          currentMode+
+          " mode."
+        );
+
+        saveCurrentChat();
+
+      };
+
+  });
+
+
+function applyModeTheme(){
+
+  document.body.className="";
+
+
+  const card =
+    [...document.querySelectorAll(".modeCard")]
+      .find(
+        c=>c.dataset.mode===currentMode
+      );
+
+
+  if(card?.dataset.theme){
+
+    document.body.classList.add(
+      "theme-"+card.dataset.theme
+    );
+
+  }
+
+
+  const icons={
+
+    Normal:"🌌",
+    Mature:"🔞",
+    Roasting:"🔥",
+    Gaming:"🎮",
+    UNO:"🃏",
+    "Dad Mode":"👨‍👧",
+    Cooking:"🍳",
+    "Bedtime Stories":"🌙",
+    Creator:"🎨",
+    Horror:"👻",
+    Science:"🧠",
+    Teacher:"📚",
+    Preacher:"✝️",
+    Ragebait:"🌶️",
+    Motivator:"💪",
+    Comedy:"😂",
+    Storyteller:"🎭",
+    Superhero:"🦸",
+    "Movie Maker":"🎬",
+    Music:"🎵",
+    Trivia:"🧩",
+    Detective:"🕵️",
+    Fantasy:"🧙",
+    "Game Master":"🎲"
+
+  };
+
+
+  modeBadge.textContent =
+    (
+      icons[currentMode] ||
+      "🌌"
+    )+
+    " "+
+    currentMode;
+
+}
+
+
+/* =====================================================
+   DRAWER
+===================================================== */
+
+document.getElementById(
+  "menuButton"
+).onclick =
+  openDrawer;
+
+
+document.getElementById(
+  "closeDrawer"
+).onclick =
+  closeDrawer;
+
+
+backdrop.onclick =
+  closeDrawer;
+
+
+function openDrawer(){
+
+  drawer.classList.add(
+    "show"
+  );
+
+  backdrop.classList.add(
+    "show"
+  );
+
+  renderHistory();
+
+}
+
+
+function closeDrawer(){
+
+  drawer.classList.remove(
+    "show"
+  );
+
+  backdrop.classList.remove(
+    "show"
+  );
+
+}
+
+
+document.getElementById(
+  "newChat"
+).onclick =
+  ()=>{
+
+    newChat();
+
+    closeDrawer();
+
+  };
+
+
+/* =====================================================
+   IMAGE BUTTON
+===================================================== */
+
+document.getElementById(
+  "imageButton"
+).onclick =
+  ()=>{
+
+    const prompt =
+      window.prompt(
+        "What should Skyrope generate?"
+      );
+
+
+    if(!prompt)
+      return;
+
+
+    addMessage(
+      "user",
+      "🖼️ "+prompt
+    );
+
+
+    conversation.push({
+
+      role:"user",
+
+      content:
+        "[Image request] "+
+        prompt
+
+    });
+
+
+    saveCurrentChat();
+
+
+    generateSkyropeImage(
+      prompt
+    );
+
+  };
+
+
+generateImageButton.onclick =
+  ()=>{
+
+    saveImageKey();
+
+
+    const prompt =
+      window.prompt(
+        "Describe the picture Skyrope should generate:"
+      );
+
+
+    if(!prompt)
+      return;
+
+
+    closeDrawer();
+
+
+    addMessage(
+      "user",
+      "🖼️ "+prompt
+    );
+
+
+    conversation.push({
+
+      role:"user",
+
+      content:
+        "[Image request] "+
+        prompt
+
+    });
+
+
+    saveCurrentChat();
+
+
+    generateSkyropeImage(
+      prompt
+    );
+
+  };
+
+
+/* =====================================================
+   SPEECH
+===================================================== */
+
+function speak(text){
+
+  if(!window.speechSynthesis)
+    return;
+
+
+  speechSynthesis.cancel();
+
+
+  const clean =
+    text
+      .replace(/[*_#`]/g,"")
+      .slice(0,5000);
+
+
+  const utterance =
+    new SpeechSynthesisUtterance(
+      clean
+    );
+
+
+  utterance.rate=1.03;
+
+
+  if(ACTIVE_VOICE_NAME){
+
+    const match =
+      speechSynthesis
+        .getVoices()
+        .find(
+          v=>v.name===ACTIVE_VOICE_NAME
+        );
+
+    if(match)
+      utterance.voice = match;
+
+  }
+
+
+  speechSynthesis.speak(
+    utterance
+  );
+
+}
+
+
+/* =====================================================
+   VOICE INPUT
+===================================================== */
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+const voiceButton =
+  document.getElementById(
+    "voiceButton"
+  );
+
+let recognition=null;
+
+
+if(SpeechRecognition){
+
+  recognition =
+    new SpeechRecognition();
+
+  recognition.continuous=false;
+
+  recognition.interimResults=false;
+
+  recognition.lang="en-US";
+
+
+  recognition.onstart =
+    ()=>{
+      voiceButton.textContent="🔴";
+    };
+
+
+  recognition.onend =
+    ()=>{
+      voiceButton.textContent="🎤";
+    };
+
+
+  recognition.onresult =
+    event=>{
+
+      input.value =
+        event.results[0][0]
+          .transcript;
+
+      input.focus();
+
+    };
+
+
+  voiceButton.onclick =
+    ()=>{
+
+      try{
+        recognition.start();
+      }catch{}
+
+    };
+
+}else{
+
+  voiceButton.disabled=true;
+
+}
+
+
+/* =====================================================
+   LIVE VISION
+===================================================== */
+
+document.getElementById(
+  "liveButton"
+).onclick =
+  toggleLive;
+
+
+async function toggleLive(){
+
+  if(cameraStream){
+
+    stopLive();
+
+  }else{
+
+    await startLive();
+
+  }
+
+}
+
+
+async function startLive(){
+
+  try{
+
+    cameraStream =
+      await navigator.mediaDevices.getUserMedia({
+
+        video:{
+          facingMode:"user",
+          width:{ideal:1280},
+          height:{ideal:720}
+        },
+
+        audio:false
+
+      });
+
+
+    createLiveCard();
+
+
+    document.getElementById(
+      "liveVideo"
+    ).srcObject =
+      cameraStream;
+
+
+    const button =
+      document.getElementById(
+        "liveButton"
+      );
+
+
+    button.textContent =
+      "🛑 Live";
+
+    button.classList.add(
+      "active"
+    );
+
+
+    addMessage(
+      "assistant",
+      "📹 Live Vision is on. I can talk with you about what the camera shows, not just list objects."
+    );
+
+
+  }catch(error){
+
+    addMessage(
+      "assistant",
+      "❌ Camera error:\n\n"+
+      error.name+
+      "\n"+
+      error.message+
+      "\n\nUse Skyrope through HTTPS."
+    );
+
+  }
+
+}
+
+
+function createLiveCard(){
+
+  if(
+    document.getElementById(
+      "liveCard"
+    )
+  )
+    return;
+
+
+  const card =
+    document.createElement("div");
+
+  card.id="liveCard";
+
+  card.className="liveCard";
+
+
+  card.innerHTML=`
+
+    <div class="liveTop">
+
+      <b>📹 LIVE VISION</b>
+
+      <span class="liveDot">
+        ● LIVE
+      </span>
+
+    </div>
+
+    <video
+      id="liveVideo"
+      autoplay
+      muted
+      playsinline
+    ></video>
+
+    <input
+      class="liveQuestion"
+      id="liveQuestion"
+      placeholder="Talk to Skyrope about what the camera sees..."
+    >
+
+    <div class="liveControls">
+
+      <button
+        class="smallButton primary"
+        id="askVision"
+      >
+        👀 Talk to Skyrope
+      </button>
+
+      <button
+        class="smallButton"
+        id="autoVision"
+      >
+        🔄 Auto OFF
+      </button>
+
+    </div>
+
+  `;
+
+
+  messages.appendChild(
+    card
+  );
+
+
+  document.getElementById(
+    "askVision"
+  ).onclick =
+    askVision;
+
+
+  document.getElementById(
+    "autoVision"
+  ).onclick =
+    toggleAutoVision;
+
+
+  document.getElementById(
+    "liveQuestion"
+  ).addEventListener(
+    "keydown",
+    e=>{
+      if(e.key==="Enter")
+        askVision();
+    }
+  );
+
+
+  messages.scrollTop =
+    messages.scrollHeight;
+
+}
+
+
+function captureFrame(){
+
+  const video =
+    document.getElementById(
+      "liveVideo"
+    );
+
+
+  if(
+    !video ||
+    !video.videoWidth
+  ){
+
+    throw new Error(
+      "Camera isn't ready yet."
+    );
+
+  }
+
+
+  const canvas =
+    document.createElement(
+      "canvas"
+    );
+
+
+  const width =
+    Math.min(
+      video.videoWidth,
+      960
+    );
+
+
+  const scale =
+    width/
+    video.videoWidth;
+
+
+  canvas.width =
+    width;
+
+  canvas.height =
+    video.videoHeight*
+    scale;
+
+
+  const ctx =
+    canvas.getContext(
+      "2d"
+    );
+
+
+  ctx.translate(
+    canvas.width,
+    0
+  );
+
+  ctx.scale(
+    -1,
+    1
+  );
+
+
+  ctx.drawImage(
+    video,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+
+
+  return canvas.toDataURL(
+    "image/jpeg",
+    .65
+  );
+
+}
+
+
+async function askVision(){
+
+  if(!cameraStream)
+    return;
+
+
+  const questionElement =
+    document.getElementById(
+      "liveQuestion"
+    );
+
+
+  const question =
+    questionElement?.value.trim() ||
+    "Talk naturally about what you notice in the camera right now.";
+
+
+  try{
+
+    const image =
+      captureFrame();
+
+
+    const data =
+      await groqRequest({
+
+        model:VISION_MODEL,
+
+        messages:[
+
+          {
+
+            role:"system",
+
+            content:
+              getSystemPrompt()+`
+
+LIVE CAMERA CONVERSATION:
+
+You are looking through a live camera.
+
+Do NOT merely produce an object inventory.
+
+Do NOT repeatedly say "I see".
+
+Talk naturally.
+
+If the user asks a question, answer the question.
+
+If the user simply asks what you think, make a natural
+comment about the visible situation.
+
+You may mention visual details when useful.
+
+You may make harmless conversational observations.
+
+You may react to something visually funny or interesting.
+
+You can discuss colors, setting, clothing, objects,
+expressions, activities and changes when clearly visible.
+
+Never invent hidden details.
+
+Never claim to know someone's identity.
+
+If something is unclear, say that it is unclear.
+
+The goal is a natural conversation, not a computer-vision report.
+`
+
+          },
+
+          {
+
+            role:"user",
+
+            content:[
+
+              {
+                type:"text",
+                text:question
+              },
+
+              {
+                type:"image_url",
+                image_url:{
+                  url:image
+                }
+              }
+
+            ]
+
+          }
+
+        ],
+
+        temperature:.9,
+
+        max_completion_tokens:800
+
+      });
+
+
+    const reply =
+      data?.choices?.[0]
+        ?.message
+        ?.content;
+
+
+    if(!reply)
+      throw new Error(
+        "Vision returned no response."
+      );
+
+
+    addMessage(
+      "assistant",
+      "📷 "+reply
+    );
+
+
+    conversation.push({
+
+      role:"user",
+
+      content:
+        "[Live Vision] "+
+        question
+
+    });
+
+
+    conversation.push({
+
+      role:"assistant",
+
+      content:reply
+
+    });
+
+
+    saveCurrentChat();
+
+    speak(reply);
+
+
+  }catch(error){
+
+    addMessage(
+      "assistant",
+      "⚠️ Vision error:\n\n"+
+      error.message
+    );
+
+  }
+
+}
+
+
+function toggleAutoVision(){
+
+  autoVision =
+    !autoVision;
+
+
+  const button =
+    document.getElementById(
+      "autoVision"
+    );
+
+
+  if(autoVision){
+
+    button.textContent =
+      "🔄 Auto ON";
+
+
+    clearInterval(
+      visionTimer
+    );
+
+
+    visionTimer =
+      setInterval(
+        ()=>{
+
+          if(
+            cameraStream &&
+            !document.hidden
+          ){
+
+            askVision();
+
+          }
+
+        },
+        10000
+      );
+
+
+  }else{
+
+    button.textContent =
+      "🔄 Auto OFF";
+
+
+    clearInterval(
+      visionTimer
+    );
+
+
+    visionTimer=null;
+
+  }
+
+}
+
+
+function stopLive(){
+
+  clearInterval(
+    visionTimer
+  );
+
+
+  visionTimer=null;
+
+  autoVision=false;
+
+
+  if(cameraStream){
+
+    cameraStream
+      .getTracks()
+      .forEach(
+        track=>track.stop()
+      );
+
+    cameraStream=null;
+
+  }
+
+
+  document.getElementById(
+    "liveCard"
+  )?.remove();
+
+
+  const button =
+    document.getElementById(
+      "liveButton"
+    );
+
+
+  button.textContent =
+    "📹 Live";
+
+  button.classList.remove(
+    "active"
+  );
+
+
+  addMessage(
+    "assistant",
+    "📹 Live Vision is off."
+  );
+
+}
+
+
+/* =====================================================
+   VIDEO BUTTON
+===================================================== */
+
+document.getElementById(
+  "videoButton"
+).onclick =
+  openVideoGenerator;
+
+
+function openVideoGenerator(){
+
+  const prompt =
+    window.prompt(
+      "What video should Skyrope generate?"
+    );
+
+
+  if(!prompt)
+    return;
+
+
+  addMessage(
+    "user",
+    "🎬 Generate video: "+
+    prompt
+  );
+
+
+  addMessage(
+    "assistant",
+    "🎬 Video generation needs a connected video-generation API. The Skyrope interface is ready, but this HTML file does not pretend to generate a video when no video provider is actually connected."
+  );
+
+}
+
+
+/* =====================================================
+   SUGGESTIONS
+===================================================== */
+
+document
+  .querySelectorAll(".suggestion")
+  .forEach(button=>{
+
+    button.onclick =
+      ()=>{
+
+        input.value =
+          button.dataset.message;
+
+        input.focus();
+
+      };
+
+  });
+
+
+/* =====================================================
+   TEXTAREA
+===================================================== */
+
+input.addEventListener(
+  "input",
+  ()=>{
+
+    input.style.height =
+      "42px";
+
+    input.style.height =
+      Math.min(
+        input.scrollHeight,
+        140
+      )+
+      "px";
+
+  }
+);
+
+
+/* =====================================================
+   ESC
+===================================================== */
+
+document.addEventListener(
+  "keydown",
+  e=>{
+
+    if(e.key==="Escape")
+      closeDrawer();
+
+  }
+);
+
+
+/* =====================================================
+   START
+===================================================== */
+
+renderHistory();
+
+</script>
+
+</body>
+</html>
